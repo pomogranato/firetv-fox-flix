@@ -66,6 +66,9 @@ Prototype implemented (commit history below):
 - **CI** (`.github/workflows/ci.yml`): builds the APK on every push and smoke-tests it
   on a headless Android TV emulator (D-pad input, logcat marker assertions, crash
   detection, screenshot artifacts). Local reproduction: [docs/emulator.md](docs/emulator.md).
+- **Releases** (`.github/workflows/release.yml`): every push to `main` builds an APK
+  whose `versionName` is `0.1.<run number>` and publishes it as GitHub Release
+  `v0.1.<run number>` — the feed the in-app updater checks. No manual release steps.
 
 Prototype scope note: this shell uses Android's WebView (Widevine L3-capable) rather
 than a custom Fenix build — the M2 milestone swaps in the Gecko core with real

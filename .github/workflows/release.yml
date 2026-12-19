@@ -1,0 +1,55 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Compute version
+        id: ver
+        run: echo "version=0.1.$(expr ${{ github.run_number }})" >> "$GITHUB_OUTPUT"
+
+      - name: Install Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip -d "$HOME/gradle-dist"
+
+      - name: Build release APK
+        run: |
+          $HOME/gradle-dist/gradle-8.7/bin/gradle --no-daemon \
+            -PversionName=${{ steps.ver.outputs.version }} \
+            -PversionCode=${{ github.run_number }} \
+            :app:assembleDebug
+
+      - name: Stage APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk firetv-fox-flix.apk
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          gh release create "v$VERSION" firetv-fox-flix.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "v$VERSION" \
+            --notes "Automated build from main (${{ github.sha }}).
+
+          - APK: firetv-fox-flix.apk (versionName $VERSION, versionCode ${{ github.run_number }})
+          - The in-app updater checks this feed and prompts install when the tag differs
+            from the installed versionName.
+
+          Install on Fire TV: adb install firetv-fox-flix.apk"

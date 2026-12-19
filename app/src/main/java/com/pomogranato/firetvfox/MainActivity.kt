@@ -19,7 +19,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 
-private const val TAG = "FFX"
+const val TAG = "FFX"
 private const val HOME_URL = "https://www.netflix.com"
 private const val DESKTOP_UA =
     "Mozilla/5.0 (X11; Linux x86_64; rv:127.0) Gecko/20100101 Firefox/127.0"
@@ -90,8 +90,8 @@ class MainActivity : Activity() {
                         KeyEvent.KEYCODE_DPAD_LEFT -> cursor.translationX -= stepX
                         KeyEvent.KEYCODE_DPAD_RIGHT -> cursor.translationX += stepX
                     }
-                    cursor.translationX = cursor.translationX.coerceIn(0f, (root.width - CURSOR_SIZE).coerceAtLeast(0f))
-                    cursor.translationY = cursor.translationY.coerceIn(0f, (root.height - CURSOR_SIZE).coerceAtLeast(0f))
+                    cursor.translationX = cursor.translationX.coerceIn(0f, (root.width - CURSOR_SIZE).coerceAtLeast(0).toFloat())
+                    cursor.translationY = cursor.translationY.coerceIn(0f, (root.height - CURSOR_SIZE).coerceAtLeast(0).toFloat())
                 } else {
                     when (keyCode) {
                         KeyEvent.KEYCODE_DPAD_UP -> webView.scrollBy(0, -3 * stepY)

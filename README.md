@@ -52,5 +52,25 @@ The maintainer's real Netflix account is never used by the developer or by autom
 
 ## Status
 
-Planning complete. Repository scaffolded. **M1 spike pending** (requires the maintainer's
-Fire TV Stick and its generation).
+Prototype implemented (commit history below):
+
+- **Kiosk app** (`app/`): Netflix in a DRM-capable WebView with a desktop-Firefox
+  user-agent, fullscreen, TV-remote-driven.
+- **Ad blocker**: host-based request filter (`app/src/main/assets/blocklist.txt`)
+  wired through `shouldInterceptRequest` — the prototype stand-in for the uBlock
+  engine; full uBlock Origin arrives with the Fenix core (M2/M3).
+- **Navigation**: D-pad moves a virtual cursor; center/OK clicks at the cursor; MENU
+  toggles between cursor mode and scroll mode; BACK is browser back.
+- **Auto-updater**: on launch, checks this repo's latest GitHub Release; if the tag
+  differs from the installed `versionName`, downloads the APK and prompts install.
+- **CI** (`.github/workflows/ci.yml`): builds the APK on every push and smoke-tests it
+  on a headless Android TV emulator (D-pad input, logcat marker assertions, crash
+  detection, screenshot artifacts). Local reproduction: [docs/emulator.md](docs/emulator.md).
+
+Prototype scope note: this shell uses Android's WebView (Widevine L3-capable) rather
+than a custom Fenix build — the M2 milestone swaps in the Gecko core with real
+uBlock Origin. Everything around it (navigation, blocker mechanism, updater, CI,
+emulator testing) is production-shaped already.
+
+**Next:** M1 feasibility spike on the real stick (see [docs/m1-spike.md](docs/m1-spike.md)),
+then M2.

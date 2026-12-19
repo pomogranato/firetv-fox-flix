@@ -1,0 +1,52 @@
+# ad.doubleclick.net
+ad.doubleclick.net
+doubleclick.net
+adservice.google.com
+googlesyndication.com
+pagead2.googlesyndication.com
+googleadservices.com
+ads.youtube.com
+# analytics / tracking
+google-analytics.com
+analytics.google.com
+googletagmanager.com
+scorecardresearch.com
+quantserve.com
+chartbeat.com
+hotjar.com
+mixpanel.com
+segment.io
+# major ad exchanges / DSPs
+adnxs.com
+adsrvr.org
+criteo.com
+criteo.net
+taboola.com
+outbrain.com
+moatads.com
+adsafeprotected.com
+amazon-adsystem.com
+rubiconproject.com
+pubmatic.com
+openx.net
+casalemedia.com
+bidswitch.net
+bidr.io
+turn.com
+yieldmo.com
+# programmatic / verification
+doubleverify.com
+integralads.com
+iasds01.com
+ads-twitter.com
+ads.linkedin.com
+ads.facebook.com
+an.facebook.com
+connect.facebook.net
+graph.facebook.com
+# popups / low-reputation
+popads.net
+propellerads.com
+adcash.com
+zedo.com
+adbrite.com

@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push: {}
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip -d "$HOME/gradle-dist"
+
+      - name: Build debug APK
+        run: "$HOME/gradle-dist/gradle-8.7/bin/gradle" --no-daemon :app:assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk firetv-fox-flix.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: firetv-fox-flix.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: dist
+
+      - name: Install Android TV system image
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "system-images;android-30;android-tv;x86" > /dev/null
+
+      - name: Create AVD
+        run: |
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+            -n ffx -k "system-images;android-30;android-tv;x86" -d tv_1080p --force
+
+      - name: Boot emulator
+        run: |
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          nohup emulator -avd ffx -no-window -gpu swiftshader_indirect \
+            -no-audio -no-boot-anim -no-snapshot > /tmp/emulator.log 2>&1 &
+          adb wait-for-device
+          timeout 600 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+
+      - name: Smoke test on emulator
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          mkdir -p artifacts
+          adb install dist/firetv-fox-flix.apk
+          adb shell am start -n com.pomogranato.firetvfox/.MainActivity
+          sleep 25
+
+          # Exercise D-pad navigation and the virtual cursor
+          adb shell input keyevent 22; sleep 1   # DPAD_RIGHT
+          adb shell input keyevent 21; sleep 1   # DPAD_LEFT
+          adb shell input keyevent 20; sleep 1   # DPAD_DOWN
+          adb shell input keyevent 19; sleep 1   # DPAD_UP
+          adb shell input keyevent 23; sleep 3   # DPAD_CENTER -> click at cursor
+          adb shell input keyevent 1;  sleep 2   # MENU -> toggle scroll mode
+          adb shell input keyevent 20; sleep 1  # scroll down
+          adb shell input keyevent 23; sleep 3   # center click in scroll mode
+
+          adb logcat -d > artifacts/logcat.txt
+          adb exec-out screencap -p > artifacts/screenshot.png
+          cp /tmp/emulator.log artifacts/ || true
+
+          # Assertions
+          fail=0
+          for marker in ADBLOCK_ENABLED UPDATER_CHECK PAGE_STARTED NAV_MODE; do
+            if grep -q "$marker" artifacts/logcat.txt; then
+              echo "PASS: $marker"
+            else
+              echo "FAIL: missing marker $marker"
+              fail=1
+            fi
+          done
+          if grep -q "FATAL EXCEPTION" artifacts/logcat.txt; then
+            echo "FAIL: FATAL EXCEPTION in logcat"
+            fail=1
+          fi
+          exit $fail
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-artifacts
+          path: artifacts/

@@ -1,2 +1,56 @@
 # firetv-fox-flix
-Custom Firefox for Android build for Fire TV with bundled uBlock Origin (Netflix kiosk)
+
+A custom **Firefox for Android** build for **Amazon Fire TV Stick**: a TV-remote-navigable
+browser that loads Netflix with a bundled, force-enabled **uBlock Origin**.
+
+## Goals
+
+- Netflix in a real browser engine (Gecko), not the stock Netflix app.
+- uBlock Origin pre-bundled, stock config, default filter lists, non-removable.
+- Desktop-Firefox user-agent so Netflix serves the desktop web player (the path where
+  uBlock is known to work on the user's desktop).
+- Full remote (D-pad) navigation: browse, log in, play, subtitles, resume.
+- In-app auto-updater that downloads the latest APK from this repository's GitHub Releases.
+
+## Architecture
+
+| Component | Choice |
+|---|---|
+| Browser core | Firefox for Android (Fenix), pinned release tag |
+| Ad blocker | uBlock Origin as a force-installed built-in extension |
+| User-agent | Desktop Firefox by default, overridable |
+| Navigation | D-pad focus navigation; virtual-cursor fallback deferred |
+| Updater | GitHub Releases check → APK download → install prompt |
+| Distribution | Public GitHub Releases (anonymous downloads work) |
+
+## Milestones
+
+1. **M1 — Feasibility spike**: stock Firefox for Android on the Fire TV Stick with a desktop
+   UA. Does Netflix log in and play? Gate for all further work. See
+   [docs/m1-spike.md](docs/m1-spike.md).
+2. **M2 — Custom build pipeline**: Fenix builds from source in GitHub Actions, APK attached
+   to a Release.
+3. **M3 — Bundle uBlock Origin**, force-enabled, dashboard remote-navigable.
+4. **M4 — TV ergonomics**: D-pad focus, leanback launcher presence, back-button behavior.
+5. **M5 — Auto-updater**: version check against Releases, download, install intent; verified
+   by shipping a bumped release.
+6. **M6 — Polish**: settings for UA override and homepage lock.
+
+## Testing strategy
+
+1. **Automated, account-free (CI per build):** app launches; uBlock installed and enabled;
+   blocked-domain requests never hit the network; DRM test players (Bitmovin/Widevine demo)
+   render video + audio.
+2. **On-stick, account-free:** remote navigation of a free DRM site; updater against a fake
+   newer release.
+3. **Disposable account (optional layer):** throwaway ad-tier account for the ad-blocking
+   comparison vs. the stock Netflix app.
+4. **Real account, final acceptance — by the user only:** playback parity with the stock
+   app, ad-tier ads removed, one full episode end-to-end, one updater cycle.
+
+The maintainer's real Netflix account is never used by the developer or by automation.
+
+## Status
+
+Planning complete. Repository scaffolded. **M1 spike pending** (requires the maintainer's
+Fire TV Stick and its generation).

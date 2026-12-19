@@ -35,6 +35,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -57,9 +58,18 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           nohup emulator -avd ffx -no-window -gpu swiftshader_indirect \
-            -no-audio -no-boot-anim -no-snapshot > /tmp/emulator.log 2>&1 &
-          adb wait-for-device
-          timeout 600 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            -no-audio -no-boot-anim -no-snapshot -wipe-data > /tmp/emulator.log 2>&1 &
+          EMU_PID=$!
+          sleep 10
+          if ! kill -0 $EMU_PID 2>/dev/null; then
+            echo "emulator process died early:"; tail -50 /tmp/emulator.log; exit 1
+          fi
+          timeout 90 adb wait-for-device || {
+            echo "adb never saw the device; emulator log:"; tail -80 /tmp/emulator.log; exit 1
+          }
+          timeout 480 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done' || {
+            echo "boot did not complete in time; emulator log:"; tail -80 /tmp/emulator.log; exit 1
+          }
 
       - name: Smoke test on emulator
         run: |

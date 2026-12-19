@@ -79,7 +79,28 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
+                webView.goBack()
+                return true
+            }
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER,
+                KeyEvent.KEYCODE_MENU,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                    handleKey(event.keyCode)
+                    return true
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun handleKey(keyCode: Int) {
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
@@ -102,31 +123,24 @@ class MainActivity : Activity() {
                         KeyEvent.KEYCODE_DPAD_RIGHT -> webView.scrollBy(3 * stepX, 0)
                     }
                 }
-                return true
             }
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 clickAtCursor()
-                return true
             }
             KeyEvent.KEYCODE_MENU -> {
                 cursorMode = !cursorMode
                 val mode = if (cursorMode) "cursor" else "scroll"
                 Toast.makeText(this, "Navigation: $mode", Toast.LENGTH_SHORT).show()
                 Log.i(TAG, "NAV_MODE $mode")
-                return true
             }
             KeyEvent.KEYCODE_BACK -> {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                    return true
-                }
+                Log.i(TAG, "BACK at history start")
             }
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
             KeyEvent.KEYCODE_MEDIA_REWIND -> {
                 Log.i(TAG, "MEDIA_KEY $keyCode")
             }
         }
-        return super.onKeyDown(keyCode, event)
     }
 
     private fun clickAtCursor() {

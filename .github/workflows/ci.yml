@@ -58,6 +58,15 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list avd | grep -q "Name: ffx" \
             || { echo "AVD ffx not created"; "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list avd; exit 1; }
 
+      - name: Grant KVM access
+        run: |
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm
+            echo "KVM accessible"
+          else
+            echo "WARNING: /dev/kvm not present"
+          fi
+
       - name: Boot emulator
         run: |
           export ANDROID_AVD_HOME="$HOME/.android/avd"

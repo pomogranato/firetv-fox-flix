@@ -22,7 +22,7 @@ jobs:
           unzip -q gradle-8.7-bin.zip -d "$HOME/gradle-dist"
 
       - name: Build debug APK
-        run: "$HOME/gradle-dist/gradle-8.7/bin/gradle" --no-daemon :app:assembleDebug
+        run: $HOME/gradle-dist/gradle-8.7/bin/gradle --no-daemon :app:assembleDebug
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk firetv-fox-flix.apk

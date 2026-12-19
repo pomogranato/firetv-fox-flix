@@ -99,7 +99,7 @@ jobs:
           adb shell input keyevent 20; sleep 1   # DPAD_DOWN
           adb shell input keyevent 19; sleep 1   # DPAD_UP
           adb shell input keyevent 23; sleep 3   # DPAD_CENTER -> click at cursor
-          adb shell input keyevent 1;  sleep 2   # MENU -> toggle scroll mode
+          adb shell input keyevent 82; sleep 2  # MENU -> toggle scroll mode
           adb shell input keyevent 20; sleep 1  # scroll down
           adb shell input keyevent 23; sleep 3   # center click in scroll mode
 

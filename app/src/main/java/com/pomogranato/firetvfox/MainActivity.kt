@@ -74,7 +74,9 @@ class MainActivity : Activity() {
         Log.i(TAG, "PAGE_STARTED $HOME_URL")
         webView.loadUrl(HOME_URL)
 
-        Updater.checkForUpdate(this, BuildConfig.VERSION_NAME)
+        if (!intent.getBooleanExtra("skipUpdater", false)) {
+            Updater.checkForUpdate(this, BuildConfig.VERSION_NAME)
+        }
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

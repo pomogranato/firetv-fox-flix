@@ -89,8 +89,29 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           mkdir -p artifacts
+          adb shell logcat -G 16M || true
+
           adb install dist/firetv-fox-flix.apk
+
+          # Launch 1: updater flow — the latest published release differs from the
+          # built version, so the app must prompt the package installer.
           adb shell am start -n com.pomogranato.firetvfox/.MainActivity
+          sleep 12
+          adb logcat -d > artifacts/logcat.txt
+          if grep -q "UPDATER_CHECK" artifacts/logcat.txt; then
+            echo "PASS: UPDATER_CHECK"
+          else
+            echo "FAIL: missing marker UPDATER_CHECK"; exit 1
+          fi
+          if grep -q "com.pomogranato.firetvfox.fileprovider" artifacts/logcat.txt; then
+            echo "PASS: updater install prompt"
+          else
+            echo "FAIL: updater did not prompt install"; exit 1
+          fi
+          adb shell input keyevent 4; sleep 2
+
+          # Launch 2: navigation, with the updater skipped for a deterministic pass.
+          adb shell am start -n com.pomogranato.firetvfox/.MainActivity --es skipUpdater true
           sleep 25
 
           # Exercise D-pad navigation and the virtual cursor
@@ -99,7 +120,7 @@ jobs:
           adb shell input keyevent 20; sleep 1   # DPAD_DOWN
           adb shell input keyevent 19; sleep 1   # DPAD_UP
           adb shell input keyevent 23; sleep 3   # DPAD_CENTER -> click at cursor
-          adb shell input keyevent 82; sleep 2  # MENU -> toggle scroll mode
+          adb shell input keyevent 82; sleep 2   # MENU -> toggle scroll mode
           adb shell input keyevent 20; sleep 1  # scroll down
           adb shell input keyevent 23; sleep 3   # center click in scroll mode
 
@@ -109,7 +130,7 @@ jobs:
 
           # Assertions
           fail=0
-          for marker in ADBLOCK_ENABLED UPDATER_CHECK PAGE_STARTED NAV_MODE; do
+          for marker in ADBLOCK_ENABLED PAGE_STARTED CURSOR_CLICK NAV_MODE; do
             if grep -q "$marker" artifacts/logcat.txt; then
               echo "PASS: $marker"
             else

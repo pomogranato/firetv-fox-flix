@@ -51,11 +51,16 @@ jobs:
 
       - name: Create AVD
         run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
             -n ffx -k "system-images;android-30;android-tv;x86" -d tv_1080p --force
+          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list avd | grep -q "Name: ffx" \
+            || { echo "AVD ffx not created"; "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list avd; exit 1; }
 
       - name: Boot emulator
         run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           nohup emulator -avd ffx -no-window -gpu swiftshader_indirect \
             -no-audio -no-boot-anim -no-snapshot -wipe-data > /tmp/emulator.log 2>&1 &
